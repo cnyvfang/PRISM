@@ -18,6 +18,7 @@ Real-world image dehazing (RID) aims to remove haze induced degradation from rea
 
 ## 🔥 News
 
+- **2026-09-25:** PRISM has been accepted by NeurIPS 2026! Our code and checkpoints will be released before the conference!
 - **2026-04-09:** We release the arXiv version of PRISM and initialize this repository.
 
 ## 🎨 Visualization Results
