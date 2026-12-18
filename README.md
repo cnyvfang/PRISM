@@ -79,7 +79,7 @@ CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 NPROC_PER_NODE=8 bash options/train_psar.sh
 
 ### 2. Fine-tune with SSDA on real hazy images
 
-SSDA uses real hazy images without paired clear references. Set `dataroot_real` in `options/finetune_ssda.yml` to the cleaned [URHI](https://utexas.app.box.com/s/7hu094vwkw0cwowv5wijwv9pure2fvup) folder. Download [PRISM_S1.pth](https://drive.google.com/uc?export=download&id=1YU09dIpD6AWsI6r8uRn8Tdi_HZeQm6ya) and place it in `checkpoints/` to initialize both the teacher and the student. To use your own model from the first stage, set `pretrain_network_g` to the corresponding checkpoint in `experiments/PRISM_S1/models/`.
+SSDA uses real hazy images without paired clear references. Download the duplicate-removed version of URHI from [Google Drive](https://drive.google.com/file/d/1B29LsNhBWoRHDk2R_cc5nNqcn7c87sg-/view) and extract it into `datasets/`. By default, `dataroot_real` in `options/finetune_ssda.yml` points to `datasets/UnannotatedHazyImages-cleaned/`. Download [PRISM_S1.pth](https://drive.google.com/uc?export=download&id=1YU09dIpD6AWsI6r8uRn8Tdi_HZeQm6ya) and place it in `checkpoints/` to initialize both the teacher and the student. To use your own model from the first stage, set `pretrain_network_g` to the corresponding checkpoint in `experiments/PRISM_S1/models/`.
 
 ```bash
 # Single GPU
