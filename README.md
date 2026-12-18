@@ -37,7 +37,7 @@ Real-world image dehazing (RID) aims to remove haze induced degradation from rea
   <img width="100%" src="figs/vis.jpg">
   </p>
 
-Download [Fattal's.zip](https://drive.google.com/uc?export=download&id=1Gl-7O_aWU1C9dtC4ztQTv0ypZQx6LO01) and [RTTS.zip](https://drive.google.com/uc?export=download&id=1BZz9Eck3cdF7GEl7w1NY68-osDj5pzbG) for the full-resolution dehazing results on Fattal and [RTTS](https://utexas.app.box.com/s/2yekra41udg9rgyzi3ysi513cps621qz).
+Download [Fattal's.zip](https://drive.google.com/uc?export=download&id=1Gl-7O_aWU1C9dtC4ztQTv0ypZQx6LO01) and [RTTS.zip](https://drive.google.com/uc?export=download&id=1BZz9Eck3cdF7GEl7w1NY68-osDj5pzbG) for the full-resolution dehazing results on Fattal and RTTS.
 
 ## ⚙️ Dependencies and Installation
 
