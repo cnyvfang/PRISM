@@ -67,7 +67,7 @@ We first pretrain PSAR on synthetic haze and then adapt it to real hazy images t
 
 ### 1. Pretrain PSAR on synthetic haze
 
-Download [RIDCP500.zip](https://drive.google.com/uc?export=download&id=1qFyNYL7ScbktQuRoAiW19-O8Nw8rSBCD) and extract it into `datasets/`. The default configuration in `options/train_psar.yml` uses clear images from `datasets/RIDCP/rgb_500/` and their inverse-depth maps from `datasets/RIDCP/depth/` to synthesize haze during training.
+We use the same pre-trained data as HazeFlow, download [RIDCP500](https://drive.google.com/uc?export=download&id=1qFyNYL7ScbktQuRoAiW19-O8Nw8rSBCD) and extract it into `datasets/`. The default configuration in `options/train_psar.yml` uses clear images from `datasets/RIDCP/rgb_500/` and their inverse-depth maps from `datasets/RIDCP/depth/` to synthesize haze during training.
 
 ```bash
 # Single GPU
