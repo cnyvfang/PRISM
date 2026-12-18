@@ -13,6 +13,6 @@ case "${2:-s2}" in
 esac
 
 cd "$(dirname "$0")/.."
-python -m prism.test -opt dehazing_options/valid_prism.yml --force_yml \
+python -m prism.test -opt options/valid_prism.yml --force_yml \
     "datasets:test:dataroot_lq=$input" "name=$name" \
     "path:pretrain_network_g=checkpoints/$name.pth"

@@ -2,8 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-nproc=${NPROC_PER_NODE:-6}
-options=dehazing_options/finetune_ssda.yml
+nproc=${NPROC_PER_NODE:-8}
+options=options/train_psar.yml
 if [[ "$nproc" == 1 ]]; then
     python -m prism.train -opt "$options" "$@"
 else

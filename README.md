@@ -67,26 +67,26 @@ We first pretrain PSAR on synthetic haze and then adapt it to real hazy images t
 
 ### 1. Pretrain PSAR on synthetic haze
 
-Download [RIDCP500.zip](https://drive.google.com/uc?export=download&id=1qFyNYL7ScbktQuRoAiW19-O8Nw8rSBCD) and extract it into `datasets/`. The default configuration in `dehazing_options/train_psar.yml` uses clear images from `datasets/RIDCP/rgb_500/` and their inverse-depth maps from `datasets/RIDCP/depth/` to synthesize haze during training.
+Download [RIDCP500.zip](https://drive.google.com/uc?export=download&id=1qFyNYL7ScbktQuRoAiW19-O8Nw8rSBCD) and extract it into `datasets/`. The default configuration in `options/train_psar.yml` uses clear images from `datasets/RIDCP/rgb_500/` and their inverse-depth maps from `datasets/RIDCP/depth/` to synthesize haze during training.
 
 ```bash
 # Single GPU
-CUDA_VISIBLE_DEVICES=0 NPROC_PER_NODE=1 bash dehazing_options/train_psar.sh
+CUDA_VISIBLE_DEVICES=0 NPROC_PER_NODE=1 bash options/train_psar.sh
 
 # Multi-GPU (8 GPUs)
-CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 NPROC_PER_NODE=8 bash dehazing_options/train_psar.sh
+CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 NPROC_PER_NODE=8 bash options/train_psar.sh
 ```
 
 ### 2. Fine-tune with SSDA on real hazy images
 
-SSDA uses real hazy images without paired clear references. Set `dataroot_real` in `dehazing_options/finetune_ssda.yml` to the cleaned URHI folder. Download [PRISM_S1.pth](https://drive.google.com/uc?export=download&id=1YU09dIpD6AWsI6r8uRn8Tdi_HZeQm6ya) and place it in `checkpoints/` to initialize both the teacher and the student. To use your own model from the first stage, set `pretrain_network_g` to the corresponding checkpoint in `experiments/PRISM_S1/models/`.
+SSDA uses real hazy images without paired clear references. Set `dataroot_real` in `options/finetune_ssda.yml` to the cleaned URHI folder. Download [PRISM_S1.pth](https://drive.google.com/uc?export=download&id=1YU09dIpD6AWsI6r8uRn8Tdi_HZeQm6ya) and place it in `checkpoints/` to initialize both the teacher and the student. To use your own model from the first stage, set `pretrain_network_g` to the corresponding checkpoint in `experiments/PRISM_S1/models/`.
 
 ```bash
 # Single GPU
-CUDA_VISIBLE_DEVICES=0 NPROC_PER_NODE=1 bash dehazing_options/finetune_ssda.sh
+CUDA_VISIBLE_DEVICES=0 NPROC_PER_NODE=1 bash options/finetune_ssda.sh
 
 # Multi-GPU (8 GPUs)
-CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 NPROC_PER_NODE=8 bash dehazing_options/finetune_ssda.sh
+CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 NPROC_PER_NODE=8 bash options/finetune_ssda.sh
 ```
 
 ## 🔎 Inference and Evaluation
@@ -96,7 +96,7 @@ CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 NPROC_PER_NODE=8 bash dehazing_options/fine
 Download [PRISM_S2.pth](https://drive.google.com/uc?export=download&id=1s_233VtaVAK6spduHL1uDDdapYlauWQd) and place it in `checkpoints/`. Then run the inference script on the folder containing your hazy images.
 
 ```bash
-bash dehazing_options/valid_prism.sh /path/to/hazy/images
+bash options/valid_prism.sh /path/to/hazy/images
 ```
 
 The script saves the restored images as full-resolution PNGs in `results/PRISM_S2/visualization/images/`, preserving the input folder structure.
