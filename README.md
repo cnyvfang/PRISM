@@ -1,16 +1,25 @@
-<p align=center><img src="figs/logo.png" width="40%"> </p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="figs/PRISM-OnDark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="figs/PRISM-OnLight.svg">
+    <img src="figs/PRISM-OnLight.svg" alt="PRISM" width="40%">
+  </picture>
+</p>
 
 <h2 align="center">
-Rethinking Scattered Atmosphere Reconstruction as a Unified Understanding and Generation Model for Real-world Dehazing
+Rethinking Scattered Atmosphere Reconstruction as a Unified Understanding and Restoration Model for Real-world Dehazing
 </h2>
 
 <b><p align=center> <a href='https://arxiv.org/abs/2604.07048'><img src='https://img.shields.io/badge/ArXiv-2604.07048-red'></a>
+  <a href='https://openreview.net/pdf?id=WY2sSyJM2Y'><img src='https://img.shields.io/badge/NeurIPS%202026-PDF-6842A5' alt='NeurIPS 2026 PDF'></a>
  </p></b>
 
 ## 📌 Overview
-> ⚙️ This repository is being processed. Code, training and inference scripts, pretrained weights, and results will be released soon.
 
-> 😃 Welcome to explore our previous work [CORUN-Colabator](https://github.com/cnyvfang/CORUN-Colabator), and our latest Python implementation of the [FADE metric](https://github.com/cnyvfang/PyFADE) (Welcome to PR or other contributions).
+> 🚀 We are updating an optimized version of SSDA to allow more researchers with low computational resources to use it efficiently! 
+
+
+> 😃 PRSIM is a derived version of [CORUN-Colabator](https://github.com/cnyvfang/CORUN-Colabator). Welcome to explore our previous work, and our latest Python implementation of the [FADE metric](https://github.com/cnyvfang/PyFADE) (Welcome to PR or other contributions).
 
 
 Real-world image dehazing (RID) aims to remove haze induced degradation from real scenes. This task remains challenging due to non-uniform haze distribution, spatially varying illumination from multiple light sources, and the scarcity of paired real hazy-clean data. In PRISM, we propose Proximal Scattered Atmosphere Reconstruction (PSAR), a physically structured framework that jointly reconstructs the clear scene and scattering variables under the atmospheric scattering model, thereby improving reliability in complex regions and mixed-light conditions. To bridge the synthetic-to-real gap, we design an online non-uniform haze synthesis pipeline and a Selective Self-distillation Adaptation scheme for unpaired real-world scenarios, which enables the model to selectively learn from high-quality perceptual targets while leveraging its intrinsic scattering understanding to audit residual haze and guide self-refinement. Extensive experiments on real-world benchmarks demonstrate that PRISM achieves state-of-the-art performance on RID tasks.
@@ -18,6 +27,7 @@ Real-world image dehazing (RID) aims to remove haze induced degradation from rea
 
 ## 🔥 News
 
+- **2026-12-18:** We have released the code, weights, and results. The code is reorganized for readability based on our experimental code, we welcome any bug reports or reproducibility issues to contact us.
 - **2026-09-25:** PRISM has been accepted by NeurIPS 2026! Our code and checkpoints will be released before the conference!
 - **2026-04-09:** We release the arXiv version of PRISM and initialize this repository.
 
@@ -27,16 +37,96 @@ Real-world image dehazing (RID) aims to remove haze induced degradation from rea
   <img width="100%" src="figs/vis.jpg">
   </p>
 
+Download [Fattal's.zip](https://drive.google.com/uc?export=download&id=1Gl-7O_aWU1C9dtC4ztQTv0ypZQx6LO01) and [RTTS.zip](https://drive.google.com/uc?export=download&id=1BZz9Eck3cdF7GEl7w1NY68-osDj5pzbG) for the full-resolution dehazing results on Fattal and RTTS.
+
+## ⚙️ Dependencies and Installation
+
+### 1. Clone the repository and set up the environment
+
+```bash
+git clone https://github.com/cnyvfang/PRISM.git
+cd PRISM
+conda create -n prism python=3.9 -y
+conda activate prism
+python -m pip install setuptools wheel
+python -m pip install -r requirements.txt
+```
+
+### 2. Install the modified BasicSR and PRISM
+
+Run both commands from the repository root. Install the local version of BasicSR first.
+
+```bash
+python -m pip install --no-deps --no-build-isolation -e ./basicsr_modified
+python -m pip install --no-deps --no-build-isolation -e .
+```
+
+## 🏃 Training PRISM
+
+We first pretrain PSAR on synthetic haze and then adapt it to real hazy images through Selective Self-Distillation Adaptation (SSDA). To use the pretrained model directly, skip to **Inference and Evaluation**. Choose one command per stage. Use `CUDA_VISIBLE_DEVICES` to select the GPUs and set `NPROC_PER_NODE` to the number of GPUs listed.
+
+### 1. Pretrain PSAR on synthetic haze
+
+Download [RIDCP500.zip](https://drive.google.com/uc?export=download&id=1qFyNYL7ScbktQuRoAiW19-O8Nw8rSBCD) and extract it into `datasets/`. The default configuration in `dehazing_options/train_psar.yml` uses clear images from `datasets/RIDCP/rgb_500/` and their inverse-depth maps from `datasets/RIDCP/depth/` to synthesize haze during training.
+
+```bash
+# Single GPU
+CUDA_VISIBLE_DEVICES=0 NPROC_PER_NODE=1 bash dehazing_options/train_psar.sh
+
+# Multi-GPU (8 GPUs)
+CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 NPROC_PER_NODE=8 bash dehazing_options/train_psar.sh
+```
+
+### 2. Fine-tune with SSDA on real hazy images
+
+SSDA uses real hazy images without paired clear references. Set `dataroot_real` in `dehazing_options/finetune_ssda.yml` to the cleaned URHI folder. Download [PRISM_S1.pth](https://drive.google.com/uc?export=download&id=1YU09dIpD6AWsI6r8uRn8Tdi_HZeQm6ya) and place it in `checkpoints/` to initialize both the teacher and the student. To use your own model from the first stage, set `pretrain_network_g` to the corresponding checkpoint in `experiments/PRISM_S1/models/`.
+
+```bash
+# Single GPU
+CUDA_VISIBLE_DEVICES=0 NPROC_PER_NODE=1 bash dehazing_options/finetune_ssda.sh
+
+# Multi-GPU (8 GPUs)
+CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 NPROC_PER_NODE=8 bash dehazing_options/finetune_ssda.sh
+```
+
+## 🔎 Inference and Evaluation
+
+### 1. Inference
+
+Download [PRISM_S2.pth](https://drive.google.com/uc?export=download&id=1s_233VtaVAK6spduHL1uDDdapYlauWQd) and place it in `checkpoints/`. Then run the inference script on the folder containing your hazy images.
+
+```bash
+bash dehazing_options/valid_prism.sh /path/to/hazy/images
+```
+
+The script saves the restored images as full-resolution PNGs in `results/PRISM_S2/visualization/images/`, preserving the input folder structure.
+
+### 2. Evaluation
+
+The evaluation script uses PyIQA to compute PaQ-2-PiQ, CLIP-IQA, NIMA, MUSIQ, MANIQA and LIQE on the restored images. It reports the mean score and image count for each metric.
+
+```bash
+python evaluate.py --input_dirs results/PRISM_S2/visualization/images
+```
+
 ## 📎 Citation
 
 If you find our work helpful in your research or projects, please cite the following paper(s).
 
 ```
 @article{fang2026prism,
-  title={PRISM: Rethinking Scattered Atmosphere Reconstruction as a Unified Understanding and Generation Model for Real-world Dehazing}, 
-  author={Chengyu Fang and Chunming He and Yuelin Zhang and Chubin Chen and Chenyang Zhu and Longxiang Tang and Xiu Li},
+  title={PRISM: Rethinking Atmospheric Scattering Reconstruction as a Unified Understanding and Restoration Model for Real-world Dehazing},
+  author={Fang, Chengyu and He, Chunming and Zhang, Yuelin and Chen, Chubin and Zhu, Chenyang and Wang, Hongqiu and Tang, Longxiang and Li, Xiu and Farsiu, Sina},
   journal={arXiv preprint arXiv:2604.07048},
   year={2026}
+}
+
+@inproceedings{fang2026prism,
+  title={{PRISM}: Rethinking Atmospheric Scattering Reconstruction as a Unified Understanding and Restoration Model for Real-world Dehazing},
+  author={Chengyu Fang and Chunming He and Yuelin Zhang and Chubin Chen and Chenyang Zhu and Hongqiu Wang and Longxiang Tang and Xiu Li and Sina Farsiu},
+  booktitle={The Fortieth Annual Conference on Neural Information Processing Systems},
+  year={2026},
+  url={https://openreview.net/forum?id=WY2sSyJM2Y}
 }
 ```
 

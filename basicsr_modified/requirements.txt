@@ -1,0 +1,13 @@
+addict
+future
+lmdb
+numpy==1.26.3
+opencv-python==4.10.0.84
+Pillow
+pyyaml
+requests
+scikit-image
+scipy
+tb-nightly
+tqdm==4.66.5
+yapf
