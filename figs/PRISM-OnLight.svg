@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4320" height="3240" viewBox="0 0 1440 1080" role="img" aria-labelledby="name">
+  <title id="name">PRISM</title>
+  <defs>
+    <linearGradient id="incident" gradientUnits="userSpaceOnUse" x1="106" y1="538" x2="526" y2="460">
+      <stop class="tone0" stop-color="#8b99ac"/><stop offset="1" class="tone1" stop-color="#41566a"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
+      <stop class="tone2" stop-color="#121b27"/><stop offset="1" class="tone3" stop-color="#1d2c3b"/>
+    </linearGradient>
+    <linearGradient id="indigo" x1="0" y1="0" x2="1" y2="1">
+      <stop class="tone4" stop-color="#213140"/><stop offset="1" class="tone5" stop-color="#304757"/>
+    </linearGradient>
+    <linearGradient id="cobalt" x1="0" y1="0" x2="1" y2="0.65">
+      <stop class="tone6" stop-color="#33495c"/><stop offset="1" class="tone7" stop-color="#496372"/>
+    </linearGradient>
+  </defs>
+  <g id="symbol">
+    <path id="beam" fill="url(#incident)" d="M106 527.5 527.877 456 523.219 464 106 548Z"/>
+    <path fill="url(#ink)" d="M525.548 460 706.17 149.76 Q720 126 733.83 149.76 L865.807 376.445 974.81 563.674 1032 680 420 680Z"/>
+    <path fill="url(#indigo)" d="M525.548 460 688 710H407.85 Q380 710 394 685.95Z"/>
+    <path fill="url(#cobalt)" d="M525.548 460 974.81 563.674 1046 685.95 Q1060 710 1032.15 710H685Z"/>
+    <g id="spectrum">
+      <path class="tone8" fill="#627fc3" d="M525.548 460 865.807 376.445 974.81 563.674Z M874.556 374.296 1340 260 1140.89 602 986.362 566.34Z"/>
+      <path class="tone9" fill="#69afda" d="M525.548 460 882.471 405.068 974.81 563.674Z M891.649 403.656 1292.26 342 1140.89 602 986.362 566.34Z"/>
+      <path class="tone10" fill="#96dedf" d="M525.548 460 904.015 442.073 974.81 563.674Z M913.747 441.612 1243.356 426 1140.89 602 986.362 566.34Z"/>
+      <path class="tone11" fill="#38aaa6" d="M525.548 460 932.533 491.057 974.81 563.674Z M942.998 491.856 1193.87 511 1140.89 602 986.362 566.34Z"/>
+    </g>
+  </g>
+  <g id="wordmark" class="tone12" fill="#17212c" fill-rule="evenodd" transform="translate(0 796)">
+    <path id="P" d="M288 0H371C412 0 437 21 437 56C437 92 410 114 369 114H327V164H288Z M327 33V81H368C387 81 397 72 397 57C397 42 387 33 368 33Z"/>
+    <path id="R" d="M478 0H565C605 0 631 20 631 54C631 80 616 98 592 106L641 164H592L548 111H517V164H478Z M517 33V79H562C581 79 591 70 591 56C591 41 581 33 562 33Z"/>
+    <path id="I" d="M681 0H720V164H681Z"/>
+    <path id="S" d="M764 141 784 113C801 126 823 134 846 134C866 134 878 128 878 117C878 106 867 102 838 96C792 87 770 77 770 47C770 16 798 -3 839 -3C865 -3 889 3 910 17L891 45C875 35 856 29 837 29C819 29 809 35 809 45C809 55 821 59 850 65C894 74 917 84 917 115C917 148 888 167 845 167C814 167 784 157 764 141Z"/>
+    <path id="M" d="M961 164V0H998L1058 82 1118 0H1155V164H1117V58L1058 137 999 58V164Z"/>
+  </g>
+</svg>

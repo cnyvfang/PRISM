@@ -1,0 +1,25 @@
+name: PRISM_S2
+model_type: PRISMModel
+scale: 1
+num_gpu: auto
+manual_seed: 0
+
+datasets:
+  test:
+    name: images
+    type: HazyImageDataset
+    dataroot_lq: datasets/test
+
+network_g:
+  type: PSAR
+  depth: 4
+
+path:
+  pretrain_network_g: checkpoints/PRISM_S2.pth
+  param_key_g: params_ema
+  strict_load_g: true
+
+val:
+  window_size: 16
+  save_img: true
+  pbar: true
