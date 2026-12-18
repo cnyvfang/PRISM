@@ -5,6 +5,7 @@ from typing import NamedTuple
 import torch
 from torch import Tensor, nn
 from torch.nn import functional as F
+from torch.utils.checkpoint import checkpoint
 
 from basicsr.utils.registry import ARCH_REGISTRY
 
@@ -13,6 +14,11 @@ class ScatteringState(NamedTuple):
     """Estimated radiance J, transmission T and spatial atmospheric light A."""
 
     radiance: Tensor
+    transmission: Tensor
+    atmosphere: Tensor
+
+
+class ScatteringMedium(NamedTuple):
     transmission: Tensor
     atmosphere: Tensor
 
@@ -131,13 +137,19 @@ class RefinementUNet(nn.Module):
 class PSARStage(nn.Module):
     """One ordered A → T → J update with independent learnable proximal weights."""
 
-    def __init__(self):
+    def __init__(self, activation_checkpointing=False):
         super().__init__()
+        self.activation_checkpointing = activation_checkpointing
         self.lambda_A = nn.Parameter(torch.tensor(0.3).sigmoid())
         self.lambda_T = nn.Parameter(torch.tensor([0.3]).sigmoid())
         self.lambda_J = nn.Parameter(torch.tensor([0.3]).sigmoid())
         self.refine_transmission = RefinementUNet(4, 1)
         self.refine_radiance = RefinementUNet(7, 3)
+
+    def _refine(self, network, *inputs):
+        if self.activation_checkpointing and torch.is_grad_enabled():
+            return checkpoint(network, *inputs, use_reentrant=False, preserve_rng_state=False)
+        return network(*inputs)
 
     def update_atmosphere(self, hazy, radiance, transmission, atmosphere):
         # Eq. (5). A is an RGB field at the input resolution.
@@ -153,7 +165,7 @@ class PSARStage(nn.Module):
         cross_term = (difference * (atmosphere - hazy)).sum(1, keepdim=True)
         denominator = self.lambda_T + difference.square().sum(1, keepdim=True)
         proximal = (self.lambda_T * transmission + cross_term) / denominator.clamp_min(1e-7)
-        return self.refine_transmission(proximal, radiance)
+        return self._refine(self.refine_transmission, proximal, radiance)
 
     def update_radiance(self, hazy, radiance, transmission, atmosphere):
         # Eq. (9). Preserve the operation order of the trained model.
@@ -162,13 +174,17 @@ class PSARStage(nn.Module):
                      - transmission * atmosphere + self.lambda_J * radiance)
         denominator = squared + self.lambda_J
         proximal = numerator / denominator.masked_fill(denominator == 0, 1e-7)
-        return self.refine_radiance(proximal, transmission, atmosphere)
+        return self._refine(self.refine_radiance, proximal, transmission, atmosphere)
 
-    def forward(self, hazy, state):
+    def estimate_medium(self, hazy, state):
         radiance, transmission, atmosphere = state
         atmosphere = self.update_atmosphere(hazy, radiance, transmission, atmosphere)
         transmission = self.update_transmission(hazy, radiance, transmission, atmosphere)
-        radiance = self.update_radiance(hazy, radiance, transmission, atmosphere)
+        return ScatteringMedium(transmission, atmosphere)
+
+    def forward(self, hazy, state):
+        transmission, atmosphere = self.estimate_medium(hazy, state)
+        radiance = self.update_radiance(hazy, state[0], transmission, atmosphere)
         return ScatteringState(radiance, transmission, atmosphere)
 
 
@@ -176,16 +192,20 @@ class PSARStage(nn.Module):
 class PSAR(nn.Module):
     """PRISM generator. Inputs are RGB tensors with spatial dimensions divisible by 8."""
 
-    def __init__(self, depth=4):
+    def __init__(self, depth=4, activation_checkpointing=False):
         super().__init__()
         if depth != 4:
             raise ValueError("The released PSAR architecture has four stages.")
         # Keep the initialization order used for pretraining.
-        middle = [PSARStage() for _ in range(depth - 2)]
-        self.stages = nn.ModuleList([PSARStage(), *middle, PSARStage()])
+        middle = [PSARStage(activation_checkpointing) for _ in range(depth - 2)]
+        self.stages = nn.ModuleList([
+            PSARStage(activation_checkpointing), *middle, PSARStage(activation_checkpointing)
+        ])
 
-    def forward(self, hazy, return_state=False):
+    def forward(self, hazy, return_state=False, *, medium_only=False):
         state = ScatteringState(hazy, torch.full_like(hazy[:, :1], 0.5), torch.full_like(hazy, 0.9))
         for stage in self.stages:
+            if medium_only and stage is self.stages[-1]:
+                return stage.estimate_medium(hazy, state)
             state = stage(hazy, state)
         return state if return_state else state.radiance

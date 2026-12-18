@@ -71,7 +71,13 @@ class PGSRLoss(nn.Module):
         w_high = 1.0 - torch.sigmoid(30.0 * (peak - 0.9))
         return torch.maximum(w_dist, w_tex) * w_dist * w_high
 
-    def forward(self, radiance, audited_state):
+    def forward(self, radiance, audited_state, *, group_size=None):
         weights = self.reliability(radiance, audited_state.atmosphere)
         penalty = F.relu(self.target_transmission - audited_state.transmission)
-        return self.loss_weight * ((penalty * weights).sum() / weights.sum().clamp_min(1e-6))
+        weighted = penalty * weights
+        if group_size is None:
+            return self.loss_weight * (weighted.sum() / weights.sum().clamp_min(1e-6))
+        groups = radiance.size(0) // group_size
+        numerator = weighted.reshape(groups, -1).sum(dim=1)
+        denominator = weights.reshape(groups, -1).sum(dim=1).clamp_min(1e-6)
+        return self.loss_weight * (numerator / denominator).mean()

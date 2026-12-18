@@ -42,6 +42,14 @@ train:
     restart_weights: [1]
     eta_min: 0.00002
 
+  ssda_optimization:
+    enabled: false
+    batch_size_per_gpu: 12  # Images per forward pass when enabled
+    accumulation_steps: 1  # Forward/backward passes per optimizer update
+    loss_group_size: 4  # Normalize QGSD and PGSR within each group
+    activation_checkpointing: true
+    max_retries: 1  # Set to 0 to use only the first strong view
+
   qgsd_metrics: [nima, musiq]
   pixel_opt:
     type: L1Loss

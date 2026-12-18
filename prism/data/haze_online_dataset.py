@@ -148,6 +148,7 @@ class RealHazeDataset(Dataset):
         self.images = image_paths(opt["dataroot_real"])
         self.size = opt["gt_size"]
         self.strong_augment = RandAugment(opt["max_operations"])
+        self.max_retries = opt.get("max_retries", 0)
 
     def __len__(self):
         return len(self.images)
@@ -164,4 +165,12 @@ class RealHazeDataset(Dataset):
         strong = _jpeg(weak) if np.random.rand() < 0.5 else weak.copy()
         weak, strong = augment([weak, strong], hflip=True, rotation=False)
         strong = self.strong_augment(to_pil_image(rgb_tensor(strong)))
-        return {"lq": rgb_tensor(weak), "lq_strong": to_tensor(strong), "lq_path": str(path)}
+        sample = {"lq": rgb_tensor(weak), "lq_strong": to_tensor(strong), "lq_path": str(path)}
+        if self.max_retries:
+            # Retry views share the teacher's crop and flip.
+            sample["lq_retries"] = [self._retry_view(weak) for _ in range(self.max_retries)]
+        return sample
+
+    def _retry_view(self, weak):
+        view = _jpeg(weak) if np.random.rand() < 0.5 else weak
+        return to_tensor(self.strong_augment(to_pil_image(rgb_tensor(view))))

@@ -88,13 +88,15 @@ def load_resume_state(opt):
     return resume_state
 
 
-def train_pipeline(root_path):
+def train_pipeline(root_path, *, configure=None):
     # parse options, set distributed setting, set random seed
     opt, args = parse_options(root_path, is_train=True)
     opt['root_path'] = root_path
 
     torch.backends.cudnn.benchmark = True
     # torch.backends.cudnn.deterministic = True
+    if configure is not None:
+        configure(opt)
 
     # load resume states if necessary
     resume_state = load_resume_state(opt)

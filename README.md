@@ -16,8 +16,7 @@ Rethinking Scattered Atmosphere Reconstruction as a Unified Understanding and Re
 
 ## 📌 Overview
 
-> 🚀 We are updating an optimized version of SSDA to allow more researchers with low computational resources to use it efficiently! 
-
+> 🚀 We now offer an **experimental version of SSDA** designed to reduce GPU memory use and make better use of pseudo-labels. We have not yet validated its effect on dehazing performance in full training runs. We invite you to try it and share your results!
 
 > 😃 PRSIM is a derived version of [CORUN-Colabator](https://github.com/cnyvfang/CORUN-Colabator). Welcome to explore our previous work, and our latest Python implementation of the [FADE metric](https://github.com/cnyvfang/PyFADE) (Welcome to PR or other contributions).
 
@@ -80,6 +79,8 @@ CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 NPROC_PER_NODE=8 bash options/train_psar.sh
 ### 2. Fine-tune with SSDA on real hazy images
 
 SSDA uses real hazy images without paired clear references. Download the duplicate-removed version of URHI from [Google Drive](https://drive.google.com/file/d/1B29LsNhBWoRHDk2R_cc5nNqcn7c87sg-/view) and extract it into `datasets/`. By default, `dataroot_real` in `options/finetune_ssda.yml` points to `datasets/UnannotatedHazyImages-cleaned/`. Download [PRISM_S1.pth](https://drive.google.com/uc?export=download&id=1YU09dIpD6AWsI6r8uRn8Tdi_HZeQm6ya) and place it in `checkpoints/` to initialize both the teacher and the student. To use your own model from the first stage, set `pretrain_network_g` to the corresponding checkpoint in `experiments/PRISM_S1/models/`.
+
+**The original SSDA implementation remains the default.** The optional version uses activation checkpointing to fit larger batches in GPU memory while keeping training in FP32. It scores image quality in batches to reduce overhead and retries rejected samples once with a new strong augmentation. This can increase the number of accepted pseudo-labels per batch without changing the selection criteria. **To enable the optimizations**, set `train.ssda_optimization.enabled` to `true` in `options/finetune_ssda.yml` or append `--force_yml train:ssda_optimization:enabled=true` to either command below. Set `max_retries` to `0` to disable retries.
 
 ```bash
 # Single GPU
